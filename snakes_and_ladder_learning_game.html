@@ -1,0 +1,2452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snakes and Ladder</title>
+<style>
+  :root {
+    --navy-deep: #041028;
+    --navy-mid: #0a2252;
+    --royal-blue: #0876ed;
+    --cyan-glow: #40e8ff;
+    --cyan-mid: #02a5eb;
+    --purple-trim: #582bc2;
+    --gold-bright: #ffd85b;
+    --gold-mid: #f5b62b;
+    --gold-shadow: rgba(255, 200, 65, 0.55);
+    --cream-bg: #fffaf0;
+    --cream-border: #e9d9b4;
+    --ink: #0f1f3d;
+    --ink-soft: #43577a;
+    --green: #18a75b;
+    --green-dark: #0f7d43;
+    --coral: #ff5d66;
+    --blue: #1878ee;
+    --purple: #8a4de1;
+    --orange: #ef8b20;
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+    font-family: "Trebuchet MS", "Arial Rounded MT Bold", Arial, sans-serif;
+    color: #f4f8ff;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(64, 232, 255, 0.22), transparent 36%),
+      radial-gradient(circle at 82% 18%, rgba(8, 118, 237, 0.28), transparent 40%),
+      radial-gradient(circle at 50% 88%, rgba(88, 43, 194, 0.24), transparent 45%),
+      linear-gradient(155deg, #040d21 0%, #091e4a 38%, #07193c 70%, #030b1d 100%);
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--gold-bright);
+    outline-offset: 3px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px 18px 28px;
+  }
+
+  /* Header */
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .title-art {
+    display: block;
+    width: min(72vw, 720px);
+    height: 120px;
+    object-fit: cover;
+    object-position: left 40%;
+    filter: drop-shadow(0 8px 16px rgba(2, 10, 28, 0.85));
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .sound-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 2px solid rgba(64, 232, 255, 0.8);
+    background: linear-gradient(180deg, #10499c 0%, #072255 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.96rem;
+    cursor: pointer;
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .sound-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--gold-bright);
+  }
+
+  .sound-btn:active {
+    transform: translateY(1px);
+  }
+
+  .sound-btn[aria-pressed="false"] {
+    background: linear-gradient(180deg, #33415c 0%, #1d2638 100%);
+    border-color: rgba(180, 198, 226, 0.45);
+    color: #d6e1f2;
+  }
+
+  /* Settings Screen */
+  .settings-panel {
+    background:
+      linear-gradient(180deg, rgba(255, 252, 244, 0.99) 0%, rgba(247, 241, 225, 0.99) 100%);
+    color: var(--ink);
+    border-radius: 26px;
+    padding: clamp(18px, 3vw, 32px);
+    border: 3px solid var(--cyan-glow);
+    box-shadow:
+      0 0 0 4px rgba(8, 118, 237, 0.55),
+      0 0 34px rgba(64, 232, 255, 0.28),
+      0 22px 50px rgba(0, 0, 0, 0.52),
+      inset 0 2px 0 rgba(255, 255, 255, 0.95);
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .settings-panel h1 {
+    margin: 0 0 6px;
+    font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+    color: #092252;
+    letter-spacing: -0.01em;
+  }
+
+  .settings-subtitle {
+    margin: 0 0 22px;
+    color: var(--ink-soft);
+    font-size: clamp(0.95rem, 1.8vw, 1.08rem);
+  }
+
+  .settings-section {
+    background: #ffffff;
+    border: 2px solid #dce6f5;
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 18px;
+    box-shadow: 0 6px 16px rgba(10, 34, 82, 0.06);
+  }
+
+  .settings-section h2 {
+    margin: 0 0 12px;
+    font-size: 1.08rem;
+    color: #0b2d69;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .mode-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 3px solid #cbd9ee;
+    background: linear-gradient(180deg, #f8fbff 0%, #edf4ff 100%);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(9, 34, 82, 0.08);
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .mode-card strong {
+    font-size: 1.08rem;
+    color: #08245a;
+  }
+
+  .mode-card span {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .mode-card[aria-pressed="true"] {
+    border-color: var(--royal-blue);
+    background: linear-gradient(180deg, #e7f4ff 0%, #d4ebff 100%);
+    box-shadow:
+      0 0 0 3px rgba(64, 232, 255, 0.5),
+      0 8px 18px rgba(8, 118, 237, 0.18);
+  }
+
+  .count-row {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .count-row label {
+    font-weight: 800;
+    color: #0b2d69;
+    margin-right: 4px;
+  }
+
+  .count-btn {
+    min-width: 48px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2px solid #bfd0ea;
+    background: #f4f8ff;
+    color: #0a2252;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .count-btn[aria-pressed="true"] {
+    background: linear-gradient(180deg, #1690ff 0%, #085ec9 100%);
+    color: #fff;
+    border-color: #043e8a;
+    box-shadow: 0 5px 12px rgba(8, 94, 201, 0.3);
+  }
+
+  .names-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+  }
+
+  .name-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .name-field label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #13326b;
+  }
+
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+
+  .name-field input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 2px solid #c6d5ec;
+    font-size: 0.96rem;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .name-field input:focus {
+    border-color: var(--royal-blue);
+  }
+
+  .save-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .btn-green {
+    padding: 11px 18px;
+    border-radius: 13px;
+    border: 2px solid #0e733e;
+    background: linear-gradient(180deg, #27c86f 0%, #159750 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.98rem;
+    cursor: pointer;
+    box-shadow:
+      0 6px 14px rgba(21, 151, 80, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.12s ease, filter 0.12s ease;
+  }
+
+  .btn-green:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+
+  .btn-green:active {
+    transform: translateY(1px);
+  }
+
+  .btn-secondary {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 2px solid #b9cde9;
+    background: linear-gradient(180deg, #ffffff 0%, #edf4ff 100%);
+    color: #0b2d69;
+    font-weight: 800;
+    font-size: 0.94rem;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(9, 34, 82, 0.1);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--royal-blue);
+  }
+
+  .btn-danger {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 2px solid #c93d47;
+    background: linear-gradient(180deg, #ff7078 0%, #e14952 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.94rem;
+    cursor: pointer;
+  }
+
+  .status-pill {
+    font-weight: 800;
+    font-size: 0.92rem;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #eef4fc;
+    color: #214074;
+    border: 1px solid #c8d8f0;
+  }
+
+  .status-pill.saved {
+    background: #e6faee;
+    color: #0e6f3b;
+    border-color: #8ee0b1;
+  }
+
+  .status-pill.unsaved {
+    background: #fff5e3;
+    color: #8f4f00;
+    border-color: #f3c46c;
+  }
+
+  .status-pill.error {
+    background: #ffe9eb;
+    color: #a11b24;
+    border-color: #f59ea5;
+  }
+
+  /* Details Question Editor */
+  details.question-editor {
+    background: #ffffff;
+    border: 2px solid #dce6f5;
+    border-radius: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 16px rgba(10, 34, 82, 0.06);
+    overflow: hidden;
+  }
+
+  details.question-editor summary {
+    cursor: pointer;
+    padding: 15px 18px;
+    font-weight: 800;
+    font-size: 1.04rem;
+    color: #0b2d69;
+    background: linear-gradient(180deg, #f4f9ff 0%, #e8f1ff 100%);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  details.question-editor summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details.question-editor summary::after {
+    content: "▾";
+    font-size: 1.1rem;
+    transition: transform 0.2s ease;
+  }
+
+  details.question-editor[open] summary::after {
+    transform: rotate(180deg);
+  }
+
+  .editor-body {
+    padding: 16px 18px 20px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .bulk-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-group label {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #13326b;
+  }
+
+  .field-group textarea,
+  .field-group input,
+  .field-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 2px solid #c6d5ec;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .field-group textarea {
+    min-height: 150px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+
+  .single-editor-box {
+    border-top: 2px dashed #d3e0f2;
+    padding-top: 16px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .single-grid {
+    display: grid;
+    grid-template-columns: 140px 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .start-game-btn {
+    width: 100%;
+    padding: 16px 22px;
+    font-size: 1.2rem;
+    border-radius: 16px;
+    letter-spacing: 0.01em;
+  }
+
+  /* Game View Layout */
+  .game-view {
+    display: block;
+  }
+
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .action-btn {
+    padding: 10px 16px;
+    border-radius: 13px;
+    border: 2px solid rgba(64, 232, 255, 0.65);
+    background: linear-gradient(180deg, #10499c 0%, #072255 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow:
+      0 6px 14px rgba(0, 0, 0, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition: transform 0.12s ease, border-color 0.12s ease;
+  }
+
+  .action-btn:hover {
+    border-color: var(--gold-bright);
+    transform: translateY(-1px);
+  }
+
+  .game-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    gap: clamp(14px, 2vw, 24px);
+    align-items: start;
+  }
+
+  .board-column {
+    min-width: 0;
+  }
+
+  /* Metallic Board Frame */
+  .board-frame {
+    position: relative;
+    width: 100%;
+    padding: clamp(8px, 1.3vw, 14px);
+    border-radius: 26px;
+    background: linear-gradient(135deg, #40e8ff 0%, #0876ed 28%, #582bc2 62%, #02a5eb 100%);
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.48),
+      0 0 0 5px rgba(255, 216, 91, 0.35),
+      0 0 38px var(--gold-shadow),
+      0 0 70px rgba(64, 232, 255, 0.28),
+      0 22px 46px rgba(0, 0, 0, 0.62);
+  }
+
+  .board-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #0a2252;
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 255, 255, 0.45),
+      inset 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .board-art-img {
+    position: absolute;
+    left: 49.5%;
+    top: 52.8%;
+    width: 120%;
+    height: 123%;
+    transform: translate(-50%, -50%);
+    object-fit: fill;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+  }
+
+  .board-art-overlay {
+    display: none;
+  }
+
+  .board-grid {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+  }
+
+  .square {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .q-btn {
+    position: absolute;
+    top: 11%;
+    right: 7%;
+    width: clamp(24px, 3.2vw, 34px);
+    height: clamp(24px, 3.2vw, 34px);
+    border-radius: 50%;
+    border: 2px solid #ffffff;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: clamp(0.85rem, 1.5vw, 1.12rem);
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow:
+      0 3px 8px rgba(0, 0, 0, 0.42),
+      inset 0 2px 3px rgba(255, 255, 255, 0.4);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    z-index: 4;
+    padding: 0;
+  }
+
+  .square[data-square="10"] .q-btn {
+    right: 24%;
+  }
+
+  .q-btn.col-green { background: radial-gradient(circle at 32% 28%, #41e28d, #158f4d); }
+  .q-btn.col-blue { background: radial-gradient(circle at 32% 28%, #54adff, #115fc8); }
+  .q-btn.col-purple { background: radial-gradient(circle at 32% 28%, #bc8bff, #6c33be); }
+  .q-btn.col-coral { background: radial-gradient(circle at 32% 28%, #ff9399, #d93b45); }
+  .q-btn.col-orange { background: radial-gradient(circle at 32% 28%, #ffbd66, #d06f0b); }
+
+  .q-btn.has-question {
+    background: radial-gradient(circle at 32% 28%, #49eb92, #128e4b);
+    box-shadow:
+      0 0 0 2px rgba(108, 255, 174, 0.55),
+      0 0 14px rgba(34, 224, 121, 0.85),
+      0 3px 8px rgba(0, 0, 0, 0.4);
+  }
+
+  .q-btn:hover {
+    transform: scale(1.12);
+  }
+
+  .q-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.78;
+    transform: none;
+  }
+
+  /* Token Layer */
+  .token-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .player-token {
+    position: absolute;
+    width: clamp(24px, 4vw, 42px);
+    height: clamp(24px, 4vw, 42px);
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    color: #ffffff;
+    font-weight: 900;
+    font-size: clamp(0.75rem, 1.5vw, 1.05rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translate(-50%, -50%);
+    box-shadow:
+      0 5px 10px rgba(0, 0, 0, 0.52),
+      inset 0 3px 5px rgba(255, 255, 255, 0.45),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.28);
+    transition: left 0.24s cubic-bezier(0.25, 0.9, 0.3, 1.1), top 0.24s cubic-bezier(0.25, 0.9, 0.3, 1.1);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+
+  .player-token.hopping {
+    animation: tokenHop 0.25s ease-out;
+  }
+
+  @keyframes tokenHop {
+    0% { margin-top: 0; }
+    45% { margin-top: -16px; }
+    100% { margin-top: 0; }
+  }
+
+  .snake-cry {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+    font-size: clamp(3rem, 9vw, 6rem);
+    z-index: 12;
+    pointer-events: none;
+    opacity: 0;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+  }
+
+  .snake-cry.show {
+    animation: cryPop 1.05s ease forwards;
+  }
+
+  @keyframes cryPop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+    75% { opacity: 1; transform: translate(-50%, -56%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -68%) scale(0.9); }
+  }
+
+  /* Starting Dock */
+  .starting-dock {
+    margin-top: 12px;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #0b2457 0%, #061433 100%);
+    border: 2px solid rgba(64, 232, 255, 0.55);
+    box-shadow:
+      0 10px 24px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 68px;
+  }
+
+  .dock-label {
+    font-weight: 900;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    color: var(--gold-bright);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .dock-slots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .dock-token {
+    width: clamp(28px, 4vw, 42px);
+    height: clamp(28px, 4vw, 42px);
+    border-radius: 50%;
+    border: 3px solid #fff;
+    color: #fff;
+    font-weight: 900;
+    font-size: clamp(0.8rem, 1.5vw, 1.05rem);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.45),
+      inset 0 3px 5px rgba(255, 255, 255, 0.42);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Control Panel */
+  .side-column {
+    position: sticky;
+    top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .control-panel {
+    background: linear-gradient(180deg, #fffdf8 0%, #f6eedb 100%);
+    color: var(--ink);
+    border-radius: 24px;
+    padding: 16px;
+    border: 3px solid var(--cyan-glow);
+    box-shadow:
+      0 0 0 4px var(--royal-blue),
+      0 0 26px rgba(64, 232, 255, 0.25),
+      0 18px 36px rgba(0, 0, 0, 0.48),
+      inset 0 2px 0 #ffffff;
+  }
+
+  .turn-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    color: #0b5bc2;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .turn-player {
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #071e4c;
+    text-align: center;
+    margin: 2px 0 6px;
+    word-break: break-word;
+  }
+
+  .turn-status {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #eef5ff;
+    border: 1px solid #c9dbf5;
+    color: #163366;
+    font-weight: 700;
+    font-size: 0.92rem;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .dice-stage {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .avatar-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .q-float-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+    height: 22px;
+    align-items: center;
+  }
+
+  .q-float {
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: #0a63d6;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+    animation: qFloat 1.8s ease-in-out infinite;
+  }
+
+  .q-float:nth-child(2) {
+    color: #e67c0e;
+    animation-delay: 0.35s;
+  }
+
+  .q-float:nth-child(3) {
+    color: #159952;
+    animation-delay: 0.7s;
+  }
+
+  @keyframes qFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .avatar-box {
+    width: 108px;
+    height: 108px;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 3px solid var(--royal-blue);
+    background: #e6f2ff;
+    box-shadow: 0 8px 18px rgba(8, 34, 82, 0.2);
+  }
+
+  .avatar-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* 3D Dice Button (Stationary 96x96) */
+  .dice-btn {
+    width: 96px;
+    height: 96px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    perspective: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    border-radius: 18px;
+  }
+
+  .dice-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+  }
+
+  .dice-cube {
+    width: 76px;
+    height: 76px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(-12deg) rotateY(16deg);
+    transition: transform 0.95s cubic-bezier(0.18, 0.88, 0.28, 1);
+  }
+
+  .dice-face {
+    position: absolute;
+    width: 76px;
+    height: 76px;
+    border-radius: 15px;
+    border: 2.5px solid #ffd85b;
+    background: linear-gradient(145deg, #32dfff 0%, #087cf4 32%, #0a439f 70%, #061c52 100%);
+    box-shadow:
+      inset 0 2px 10px rgba(255, 255, 255, 0.4),
+      inset 0 -4px 12px rgba(2, 12, 38, 0.72),
+      0 0 12px rgba(255, 216, 91, 0.45);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    padding: 10px;
+    gap: 2px;
+    place-items: center;
+    backface-visibility: hidden;
+  }
+
+  .f-1 { transform: rotateY(0deg) translateZ(38px); }
+  .f-6 { transform: rotateY(180deg) translateZ(38px); }
+  .f-2 { transform: rotateY(90deg) translateZ(38px); }
+  .f-5 { transform: rotateY(-90deg) translateZ(38px); }
+  .f-3 { transform: rotateX(90deg) translateZ(38px); }
+  .f-4 { transform: rotateX(-90deg) translateZ(38px); }
+
+  .pip {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #fff7c2 0%, #ffd85b 45%, #d68e0d 100%);
+    box-shadow:
+      0 0 8px rgba(255, 216, 91, 0.9),
+      inset 0 1px 2px rgba(255, 255, 255, 0.85),
+      inset 0 -1px 2px rgba(102, 60, 0, 0.65);
+  }
+
+  .move-btn {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    border: 2px solid #0e733e;
+    background: linear-gradient(180deg, #32da7c 0%, #14964f 100%);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.05rem;
+    cursor: pointer;
+    box-shadow:
+      0 0 18px rgba(39, 218, 120, 0.65),
+      0 6px 14px rgba(16, 122, 64, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    animation: pulseGlow 1.3s ease-in-out infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.025); }
+  }
+
+  .players-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 13px;
+    background: #ffffff;
+    border: 2px solid #dfe7f5;
+    box-shadow: 0 3px 8px rgba(10, 34, 82, 0.06);
+  }
+
+  .player-row.active {
+    background: #f2f8ff;
+    box-shadow: 0 0 0 2px rgba(64, 232, 255, 0.35), 0 6px 12px rgba(10, 34, 82, 0.12);
+  }
+
+  .player-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32), inset 0 2px 4px rgba(255, 255, 255, 0.42);
+    flex: 0 0 auto;
+  }
+
+  .player-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 800;
+    font-size: 0.96rem;
+    color: #0d2452;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .trophy-count {
+    font-weight: 900;
+    font-size: 0.9rem;
+    color: #8a5600;
+    background: #fff5d6;
+    border: 1px solid #f0cf72;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Footer Signature */
+  .signature-footer {
+    text-align: center;
+    padding: 4px 8px;
+  }
+
+  .sig-name {
+    font-weight: 900;
+    font-size: 1.05rem;
+    color: var(--gold-bright);
+    text-shadow: 0 0 12px rgba(255, 216, 91, 0.65), 0 2px 4px rgba(0, 0, 0, 0.8);
+  }
+
+  .sig-title {
+    font-size: 0.84rem;
+    color: #f6eedb;
+    opacity: 0.95;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 12, 30, 0.72);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 480px;
+    background: linear-gradient(180deg, #fffdf8 0%, #f5edd8 100%);
+    color: var(--ink);
+    border-radius: 22px;
+    border: 3px solid var(--cyan-glow);
+    box-shadow:
+      0 0 0 4px var(--royal-blue),
+      0 24px 60px rgba(0, 0, 0, 0.6);
+    padding: 22px;
+  }
+
+  .modal-card h2 {
+    margin: 0 0 10px;
+    color: #08245a;
+    font-size: 1.35rem;
+  }
+
+  .modal-question {
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: #162f5c;
+    background: #ffffff;
+    border: 2px solid #d4e2f7;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    line-height: 1.45;
+  }
+
+  .modal-card input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid #b9cde9;
+    font-size: 1rem;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .modal-feedback {
+    min-height: 24px;
+    margin-top: 10px;
+    font-weight: 800;
+    font-size: 0.94rem;
+  }
+
+  .modal-feedback.good { color: #0e7a40; }
+  .modal-feedback.bad { color: #b8212b; }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* Victory Overlay */
+  .victory-overlay {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(64, 232, 255, 0.34), transparent 55%),
+      linear-gradient(160deg, rgba(6, 26, 74, 0.96) 0%, rgba(3, 12, 34, 0.98) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 150;
+    overflow: hidden;
+  }
+
+  .victory-card {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    max-width: 520px;
+    width: 100%;
+    padding: 32px 26px;
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgba(255, 253, 248, 0.98) 0%, rgba(246, 236, 212, 0.98) 100%);
+    color: var(--ink);
+    border: 4px solid var(--gold-bright);
+    box-shadow:
+      0 0 0 5px rgba(8, 118, 237, 0.65),
+      0 0 60px rgba(255, 216, 91, 0.55),
+      0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .victory-trophy {
+    font-size: 4.8rem;
+    line-height: 1;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 8px 16px rgba(208, 139, 0, 0.45));
+    animation: trophyBounce 1.4s ease-in-out infinite;
+  }
+
+  @keyframes trophyBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-8px) scale(1.06); }
+  }
+
+  .victory-card h2 {
+    margin: 0 0 8px;
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    color: #092252;
+  }
+
+  .victory-player {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #0b5bc2;
+    margin-bottom: 6px;
+  }
+
+  .victory-reason {
+    font-size: 1.06rem;
+    color: var(--ink-soft);
+    margin: 0 0 22px;
+    font-weight: 700;
+  }
+
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -18px;
+    width: 10px;
+    height: 16px;
+    border-radius: 3px;
+    opacity: 0.92;
+    animation: confettiFall linear infinite;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); }
+    100% { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Responsive */
+  @media (max-width: 850px) {
+    .game-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .side-column {
+      position: static;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .single-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .bulk-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .mode-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .app-shell {
+      padding: 10px 10px 22px;
+    }
+
+    .title-art {
+      width: min(64vw, 250px);
+      height: 46px;
+    }
+
+    .sound-btn {
+      padding: 8px 12px;
+      font-size: 0.84rem;
+    }
+
+    .board-frame {
+      padding: 7px;
+      border-radius: 20px;
+    }
+
+    .board-viewport {
+      border-radius: 14px;
+    }
+
+    .action-btn {
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+
+    .dice-stage {
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .avatar-box {
+      width: 92px;
+      height: 92px;
+    }
+
+    .starting-dock {
+      padding: 10px 12px;
+    }
+
+    .dock-label {
+      font-size: 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="title-wrap">
+        <img
+          class="title-art"
+          src="https://raw.githubusercontent.com/cs0028monglish-cmd/pictures-for-my-site-/main/title%20for%20snakes%20and%20ladder%20.png"
+          alt="SNAKES AND LADDER"
+        >
+      </div>
+      <button
+        id="soundToggleBtn"
+        class="sound-btn"
+        type="button"
+        aria-pressed="true"
+        aria-label="Turn sound off"
+      >🔊 Sound on</button>
+    </header>
+
+    <div id="liveAnnounce" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+    <!-- SETTINGS SCREEN -->
+    <main id="settingsScreen" class="settings-panel" aria-labelledby="settingsHeading">
+      <h1 id="settingsHeading">Set up your game</h1>
+      <p class="settings-subtitle">Choose how to play, save the player names, and add your learning questions.</p>
+
+      <section class="settings-section" aria-labelledby="modeHeading">
+        <h2 id="modeHeading">Play mode</h2>
+        <div class="mode-grid">
+          <button id="modeCpuBtn" type="button" class="mode-card" aria-pressed="true">
+            <strong>🤖 Versus computer</strong>
+            <span>One human player against an automatic CPU opponent.</span>
+          </button>
+          <button id="modeLocalBtn" type="button" class="mode-card" aria-pressed="false">
+            <strong>👥 Various players</strong>
+            <span>2 to 5 local players sharing one device.</span>
+          </button>
+        </div>
+        <div id="playerCountRow" class="count-row" hidden>
+          <label>Number of players:</label>
+          <button type="button" class="count-btn" data-count="2" aria-pressed="true">2</button>
+          <button type="button" class="count-btn" data-count="3" aria-pressed="false">3</button>
+          <button type="button" class="count-btn" data-count="4" aria-pressed="false">4</button>
+          <button type="button" class="count-btn" data-count="5" aria-pressed="false">5</button>
+        </div>
+      </section>
+
+      <section class="settings-section" aria-labelledby="namesHeading">
+        <h2 id="namesHeading">Player names (optional)</h2>
+        <div id="namesGrid" class="names-grid"></div>
+        <div class="save-row">
+          <button id="saveNamesBtn" type="button" class="btn-green">Save player names</button>
+          <span id="namesStatus" class="status-pill" aria-live="polite">Ready to save</span>
+        </div>
+      </section>
+
+      <details class="question-editor" id="questionEditorDetails">
+        <summary>Add or edit my questions</summary>
+        <div class="editor-body">
+          <div class="bulk-grid">
+            <div class="field-group">
+              <label for="bulkQuestions">Questions, one per line</label>
+              <textarea id="bulkQuestions" placeholder="Example: What is 2 + 2?"></textarea>
+            </div>
+            <div class="field-group">
+              <label for="bulkAnswers">Answers, one per line</label>
+              <textarea id="bulkAnswers" placeholder="Example: 4"></textarea>
+            </div>
+          </div>
+          <div class="save-row" style="margin-top:0;">
+            <button id="saveBulkBtn" type="button" class="btn-green">Save bulk questions</button>
+            <span id="bulkStatus" class="status-pill" aria-live="polite">Enter 1 to 20 matching lines</span>
+          </div>
+
+          <div class="single-editor-box">
+            <h3 style="margin:0; font-size:1rem; color:#0b2d69;">Single-square editor</h3>
+            <div class="single-grid">
+              <div class="field-group">
+                <label for="singleSquareSelect">Square</label>
+                <select id="singleSquareSelect"></select>
+              </div>
+              <div class="field-group">
+                <label for="singleQuestionInput">Question</label>
+                <input id="singleQuestionInput" type="text" placeholder="Type the question for this square">
+              </div>
+              <div class="field-group">
+                <label for="singleAnswerInput">Exact answer</label>
+                <input id="singleAnswerInput" type="text" placeholder="Type the exact answer">
+              </div>
+            </div>
+            <div class="save-row" style="margin-top:0;">
+              <button id="saveSquareBtn" type="button" class="btn-green">Save this square</button>
+              <button id="clearSquareBtn" type="button" class="btn-danger">Clear this square</button>
+              <span id="singleStatus" class="status-pill" aria-live="polite">Select a square (1–20)</span>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <button id="startGameBtn" type="button" class="btn-green start-game-btn">Start the game ▶</button>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="game-view" hidden aria-label="Snakes and Ladder game area">
+      <div class="top-actions">
+        <button id="backSettingsBtn" type="button" class="action-btn">← Back to settings</button>
+        <button id="restartGameBtn" type="button" class="action-btn">↻ Restart game</button>
+      </div>
+
+      <div class="game-layout">
+        <div class="board-column">
+          <div class="board-frame">
+            <div class="board-viewport" id="boardViewport">
+              <img
+                class="board-art-img"
+                src="https://raw.githubusercontent.com/cs0028monglish-cmd/pictures-for-my-site-/main/snakes%20and%20Ladder.png"
+                alt="Snakes and Ladder board artwork"
+              >
+              <div class="board-art-overlay" aria-hidden="true"></div>
+              <div id="boardGrid" class="board-grid" role="region" aria-label="Snakes and Ladder board with 20 numbered squares"></div>
+              <div id="tokenLayer" class="token-layer" aria-hidden="true"></div>
+              <div id="snakeCry" class="snake-cry" aria-hidden="true">😭</div>
+            </div>
+          </div>
+
+          <div class="starting-dock" aria-label="Starting dock for players at position 0">
+            <div class="dock-label">Starting Dock</div>
+            <div id="dockSlots" class="dock-slots"></div>
+          </div>
+        </div>
+
+        <aside class="side-column" aria-label="Game controls and scores">
+          <div class="control-panel">
+            <div class="turn-eyebrow">Current Turn</div>
+            <div id="turnPlayerName" class="turn-player">P1</div>
+            <div id="turnStatus" class="turn-status" aria-live="polite">Click the dice to roll.</div>
+
+            <div class="dice-stage">
+              <div class="avatar-zone">
+                <div class="q-float-row" aria-hidden="true">
+                  <span class="q-float">?</span>
+                  <span class="q-float">?</span>
+                  <span class="q-float">?</span>
+                </div>
+                <div class="avatar-box">
+                  <img
+                    src="https://raw.githubusercontent.com/cs0028monglish-cmd/pictures-for-my-site-/main/snakes%20and%20ladder%203.png"
+                    alt="Friendly snake mascot avatar"
+                  >
+                </div>
+              </div>
+
+              <button id="diceBtn" type="button" class="dice-btn" aria-label="Roll the dice">
+                <div id="diceCube" class="dice-cube" aria-hidden="true">
+                  <div class="dice-face f-1"><span class="pip" style="grid-area:2/2;"></span></div>
+                  <div class="dice-face f-2"><span class="pip" style="grid-area:1/1;"></span><span class="pip" style="grid-area:3/3;"></span></div>
+                  <div class="dice-face f-3"><span class="pip" style="grid-area:1/1;"></span><span class="pip" style="grid-area:2/2;"></span><span class="pip" style="grid-area:3/3;"></span></div>
+                  <div class="dice-face f-4"><span class="pip" style="grid-area:1/1;"></span><span class="pip" style="grid-area:1/3;"></span><span class="pip" style="grid-area:3/1;"></span><span class="pip" style="grid-area:3/3;"></span></div>
+                  <div class="dice-face f-5"><span class="pip" style="grid-area:1/1;"></span><span class="pip" style="grid-area:1/3;"></span><span class="pip" style="grid-area:2/2;"></span><span class="pip" style="grid-area:3/1;"></span><span class="pip" style="grid-area:3/3;"></span></div>
+                  <div class="dice-face f-6"><span class="pip" style="grid-area:1/1;"></span><span class="pip" style="grid-area:1/3;"></span><span class="pip" style="grid-area:2/1;"></span><span class="pip" style="grid-area:2/3;"></span><span class="pip" style="grid-area:3/1;"></span><span class="pip" style="grid-area:3/3;"></span></div>
+                </div>
+              </button>
+            </div>
+
+            <button id="moveBtn" type="button" class="move-btn" hidden>Move 1 space</button>
+
+            <div id="playersList" class="players-list" aria-label="Player list and trophy scores"></div>
+          </div>
+
+          <footer class="signature-footer">
+            <div class="sig-name">Dr.Abir Wafa</div>
+            <div class="sig-title">Head of EdTech at Edulixa</div>
+          </footer>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- QUESTION MODAL -->
+  <div id="questionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <h2 id="modalTitle">Square 1 question</h2>
+      <div id="modalQuestionText" class="modal-question"></div>
+      <label for="modalAnswerInput" class="sr-only">Your answer</label>
+      <input id="modalAnswerInput" type="text" placeholder="Type your answer here" autocomplete="off">
+      <div id="modalFeedback" class="modal-feedback" aria-live="polite"></div>
+      <div class="modal-actions">
+        <button id="modalCloseBtn" type="button" class="btn-secondary">Close</button>
+        <button id="modalCheckBtn" type="button" class="btn-green">Check my answer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY OVERLAY -->
+  <div id="victoryOverlay" class="victory-overlay" role="dialog" aria-modal="true" aria-labelledby="victoryHeading" hidden>
+    <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+    <div class="victory-card">
+      <div class="victory-trophy" aria-hidden="true">🏆</div>
+      <h2 id="victoryHeading">Victory!</h2>
+      <div id="victoryPlayer" class="victory-player">Player</div>
+      <p id="victoryReason" class="victory-reason">reached square 20!</p>
+      <button id="playAgainBtn" type="button" class="btn-green" style="font-size:1.1rem; padding:14px 28px;">Play again</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_NAMES_KEY = "snakeTrailNames";
+  const STORAGE_QUESTIONS_KEY = "snakeTrailQuestions";
+  const PLAYER_COLORS = ["#ff5d66", "#1878ee", "#18a75b", "#8a4de1", "#ef8b20"];
+  const ICON_COLORS = ["col-green", "col-blue", "col-purple", "col-coral", "col-orange"];
+  const BOARD_ORDER = [
+    20, 19, 18, 17, 16,
+    11, 12, 13, 14, 15,
+    10,  9,  8,  7,  6,
+     1,  2,  3,  4,  5
+  ];
+  const LADDERS = { 2: 9, 7: 14, 12: 19 };
+  const SNAKES = { 11: 10, 13: 8, 15: 6 };
+
+  const state = {
+    mode: "cpu",
+    playerCount: 2,
+    savedNames: ["", "", "", "", ""],
+    players: [],
+    activeIndex: 0,
+    rolledValue: null,
+    busy: false,
+    sound: true,
+    questions: createEmptyQuestions(),
+    openSquare: null,
+    gameOver: false,
+    runId: 0,
+    spinCount: 0
+  };
+
+  let audioCtx = null;
+  let pendingTimers = [];
+  let lastFocusedEl = null;
+
+  const el = {
+    soundToggleBtn: document.getElementById("soundToggleBtn"),
+    liveAnnounce: document.getElementById("liveAnnounce"),
+    settingsScreen: document.getElementById("settingsScreen"),
+    gameScreen: document.getElementById("gameScreen"),
+    modeCpuBtn: document.getElementById("modeCpuBtn"),
+    modeLocalBtn: document.getElementById("modeLocalBtn"),
+    playerCountRow: document.getElementById("playerCountRow"),
+    namesGrid: document.getElementById("namesGrid"),
+    saveNamesBtn: document.getElementById("saveNamesBtn"),
+    namesStatus: document.getElementById("namesStatus"),
+    bulkQuestions: document.getElementById("bulkQuestions"),
+    bulkAnswers: document.getElementById("bulkAnswers"),
+    saveBulkBtn: document.getElementById("saveBulkBtn"),
+    bulkStatus: document.getElementById("bulkStatus"),
+    singleSquareSelect: document.getElementById("singleSquareSelect"),
+    singleQuestionInput: document.getElementById("singleQuestionInput"),
+    singleAnswerInput: document.getElementById("singleAnswerInput"),
+    saveSquareBtn: document.getElementById("saveSquareBtn"),
+    clearSquareBtn: document.getElementById("clearSquareBtn"),
+    singleStatus: document.getElementById("singleStatus"),
+    startGameBtn: document.getElementById("startGameBtn"),
+    backSettingsBtn: document.getElementById("backSettingsBtn"),
+    restartGameBtn: document.getElementById("restartGameBtn"),
+    boardViewport: document.getElementById("boardViewport"),
+    boardGrid: document.getElementById("boardGrid"),
+    tokenLayer: document.getElementById("tokenLayer"),
+    snakeCry: document.getElementById("snakeCry"),
+    dockSlots: document.getElementById("dockSlots"),
+    turnPlayerName: document.getElementById("turnPlayerName"),
+    turnStatus: document.getElementById("turnStatus"),
+    diceBtn: document.getElementById("diceBtn"),
+    diceCube: document.getElementById("diceCube"),
+    moveBtn: document.getElementById("moveBtn"),
+    playersList: document.getElementById("playersList"),
+    questionModal: document.getElementById("questionModal"),
+    modalTitle: document.getElementById("modalTitle"),
+    modalQuestionText: document.getElementById("modalQuestionText"),
+    modalAnswerInput: document.getElementById("modalAnswerInput"),
+    modalFeedback: document.getElementById("modalFeedback"),
+    modalCloseBtn: document.getElementById("modalCloseBtn"),
+    modalCheckBtn: document.getElementById("modalCheckBtn"),
+    victoryOverlay: document.getElementById("victoryOverlay"),
+    victoryPlayer: document.getElementById("victoryPlayer"),
+    victoryReason: document.getElementById("victoryReason"),
+    playAgainBtn: document.getElementById("playAgainBtn"),
+    confettiLayer: document.getElementById("confettiLayer")
+  };
+
+  function createEmptyQuestions() {
+    return Array.from({ length: 20 }, () => ({ q: "", a: "" }));
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function announce(text) {
+    el.liveAnnounce.textContent = "";
+    requestAnimationFrame(() => {
+      el.liveAnnounce.textContent = text;
+    });
+  }
+
+  function setStatus(text) {
+    el.turnStatus.textContent = text;
+    announce(text);
+  }
+
+  function clearAllTimers() {
+    state.runId += 1;
+    pendingTimers.forEach((id) => clearTimeout(id));
+    pendingTimers = [];
+  }
+
+  function schedule(fn, ms, expectedRunId = state.runId) {
+    const id = setTimeout(() => {
+      if (state.runId !== expectedRunId) return;
+      fn();
+    }, ms);
+    pendingTimers.push(id);
+    return id;
+  }
+
+  /* Web Audio API Sound Engine */
+  function ensureAudio() {
+    if (!state.sound) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = "sine", gainVal = 0.14, delay = 0, slideTo = null) {
+    const ctx = ensureAudio();
+    if (!ctx || !state.sound) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  const SFX = {
+    save() {
+      playTone(523.25, 0.09, "triangle", 0.12, 0);
+      playTone(659.25, 0.13, "triangle", 0.14, 0.07);
+    },
+    roll() {
+      for (let i = 0; i < 6; i++) {
+        playTone(220 + Math.random() * 260, 0.055, "square", 0.06, i * 0.065);
+      }
+    },
+    step() {
+      playTone(460, 0.08, "sine", 0.12, 0, 620);
+    },
+    blocked() {
+      playTone(210, 0.16, "sawtooth", 0.09, 0, 150);
+    },
+    ladder() {
+      [392, 494, 587, 784].forEach((f, i) => playTone(f, 0.12, "triangle", 0.13, i * 0.08));
+    },
+    snake() {
+      playTone(480, 0.18, "sawtooth", 0.1, 0, 260);
+      playTone(290, 0.24, "sawtooth", 0.1, 0.14, 130);
+    },
+    wrong() {
+      playTone(200, 0.16, "sawtooth", 0.1, 0, 165);
+      playTone(170, 0.2, "sawtooth", 0.1, 0.12, 135);
+    },
+    correct() {
+      playTone(587.33, 0.1, "triangle", 0.14, 0);
+      playTone(880, 0.18, "triangle", 0.14, 0.09);
+    },
+    trophy() {
+      [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.12, "sine", 0.13, i * 0.06));
+    },
+    victory() {
+      const notes = [523, 659, 784, 659, 784, 1046, 1318];
+      notes.forEach((f, i) => playTone(f, 0.18, "triangle", 0.15, i * 0.11));
+    }
+  };
+
+  /* Local Storage */
+  function loadStorage() {
+    try {
+      const rawNames = localStorage.getItem(STORAGE_NAMES_KEY);
+      if (rawNames) {
+        const parsed = JSON.parse(rawNames);
+        if (Array.isArray(parsed)) {
+          state.savedNames = Array.from({ length: 5 }, (_, i) =>
+            typeof parsed[i] === "string" ? parsed[i].slice(0, 22) : ""
+          );
+        }
+      }
+    } catch (_) {
+      state.savedNames = ["", "", "", "", ""];
+    }
+
+    try {
+      const rawQ = localStorage.getItem(STORAGE_QUESTIONS_KEY);
+      if (rawQ) {
+        const parsed = JSON.parse(rawQ);
+        if (Array.isArray(parsed)) {
+          state.questions = Array.from({ length: 20 }, (_, i) => {
+            const item = parsed[i];
+            if (item && typeof item === "object") {
+              return {
+                q: typeof item.q === "string" ? item.q : "",
+                a: typeof item.a === "string" ? item.a : ""
+              };
+            }
+            return { q: "", a: "" };
+          });
+        }
+      }
+    } catch (_) {
+      state.questions = createEmptyQuestions();
+    }
+  }
+
+  function saveNamesToStorage() {
+    try {
+      localStorage.setItem(STORAGE_NAMES_KEY, JSON.stringify(state.savedNames));
+    } catch (_) {}
+  }
+
+  function saveQuestionsToStorage() {
+    try {
+      localStorage.setItem(STORAGE_QUESTIONS_KEY, JSON.stringify(state.questions));
+    } catch (_) {}
+  }
+
+  /* Settings UI */
+  function renderNameInputs() {
+    const count = state.mode === "cpu" ? 1 : state.playerCount;
+    el.namesGrid.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const wrap = document.createElement("div");
+      wrap.className = "name-field";
+      const label = document.createElement("label");
+      label.setAttribute("for", `playerNameInput_${i}`);
+      const swatch = document.createElement("span");
+      swatch.className = "swatch";
+      swatch.style.background = PLAYER_COLORS[i];
+      label.appendChild(swatch);
+      label.appendChild(document.createTextNode(`Player ${i + 1}`));
+      const input = document.createElement("input");
+      input.id = `playerNameInput_${i}`;
+      input.type = "text";
+      input.maxLength = 22;
+      input.placeholder = `P${i + 1}`;
+      input.value = state.savedNames[i] || "";
+      input.addEventListener("input", () => {
+        el.namesStatus.textContent = "Unsaved changes";
+        el.namesStatus.className = "status-pill unsaved";
+      });
+      wrap.appendChild(label);
+      wrap.appendChild(input);
+      el.namesGrid.appendChild(wrap);
+    }
+  }
+
+  function populateSingleSelector() {
+    el.singleSquareSelect.innerHTML = "";
+    for (let s = 1; s <= 20; s++) {
+      const opt = document.createElement("option");
+      opt.value = String(s);
+      opt.textContent = `Square ${s}`;
+      el.singleSquareSelect.appendChild(opt);
+    }
+    syncSingleEditorFields();
+  }
+
+  function syncSingleEditorFields() {
+    const sq = Number(el.singleSquareSelect.value) || 1;
+    const rec = state.questions[sq - 1] || { q: "", a: "" };
+    el.singleQuestionInput.value = rec.q;
+    el.singleAnswerInput.value = rec.a;
+  }
+
+  function syncBulkTextareas() {
+    const qs = [];
+    const as = [];
+    for (let i = 0; i < 20; i++) {
+      if (state.questions[i].q || state.questions[i].a) {
+        qs.push(state.questions[i].q);
+        as.push(state.questions[i].a);
+      }
+    }
+    el.bulkQuestions.value = qs.join("\n");
+    el.bulkAnswers.value = as.join("\n");
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    el.modeCpuBtn.setAttribute("aria-pressed", String(mode === "cpu"));
+    el.modeLocalBtn.setAttribute("aria-pressed", String(mode === "local"));
+    el.playerCountRow.hidden = mode !== "local";
+    renderNameInputs();
+  }
+
+  function setPlayerCount(count) {
+    state.playerCount = count;
+    el.playerCountRow.querySelectorAll(".count-btn").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(Number(btn.dataset.count) === count));
+    });
+    renderNameInputs();
+  }
+
+  function saveNamesFromInputs() {
+    const count = state.mode === "cpu" ? 1 : state.playerCount;
+    for (let i = 0; i < count; i++) {
+      const inp = document.getElementById(`playerNameInput_${i}`);
+      if (inp) {
+        state.savedNames[i] = inp.value.trim().slice(0, 22);
+      }
+    }
+    saveNamesToStorage();
+    el.namesStatus.textContent = `✓ ${count} names saved`;
+    el.namesStatus.className = "status-pill saved";
+    SFX.save();
+    announce(`${count} names saved`);
+  }
+
+  function saveBulkQuestions() {
+    const qLines = el.bulkQuestions.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    const aLines = el.bulkAnswers.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    if (qLines.length !== aLines.length) {
+      el.bulkStatus.textContent = `Mismatch: ${qLines.length} questions vs ${aLines.length} answers.`;
+      el.bulkStatus.className = "status-pill error";
+      SFX.wrong();
+      return;
+    }
+    if (qLines.length < 1 || qLines.length > 20) {
+      el.bulkStatus.textContent = "Please enter between 1 and 20 matching lines.";
+      el.bulkStatus.className = "status-pill error";
+      SFX.wrong();
+      return;
+    }
+    const next = createEmptyQuestions();
+    for (let i = 0; i < qLines.length; i++) {
+      next[i] = { q: qLines[i], a: aLines[i] };
+    }
+    state.questions = next;
+    saveQuestionsToStorage();
+    syncSingleEditorFields();
+    updateQuestionIconStates();
+    el.bulkStatus.textContent = `✓ Saved ${qLines.length} question(s) to squares 1–${qLines.length}`;
+    el.bulkStatus.className = "status-pill saved";
+    SFX.save();
+  }
+
+  function saveSingleSquare() {
+    const sq = Number(el.singleSquareSelect.value) || 1;
+    const q = el.singleQuestionInput.value.trim();
+    const a = el.singleAnswerInput.value.trim();
+    if (!q || !a) {
+      el.singleStatus.textContent = "Enter both a question and an answer.";
+      el.singleStatus.className = "status-pill error";
+      SFX.wrong();
+      return;
+    }
+    state.questions[sq - 1] = { q, a };
+    saveQuestionsToStorage();
+    updateQuestionIconStates();
+    el.singleStatus.textContent = `✓ Saved square ${sq}`;
+    el.singleStatus.className = "status-pill saved";
+    SFX.save();
+  }
+
+  function clearSingleSquare() {
+    const sq = Number(el.singleSquareSelect.value) || 1;
+    state.questions[sq - 1] = { q: "", a: "" };
+    el.singleQuestionInput.value = "";
+    el.singleAnswerInput.value = "";
+    saveQuestionsToStorage();
+    updateQuestionIconStates();
+    el.singleStatus.textContent = `Cleared square ${sq}`;
+    el.singleStatus.className = "status-pill";
+    SFX.save();
+  }
+
+  /* Board Build */
+  function buildBoard() {
+    el.boardGrid.innerHTML = "";
+    BOARD_ORDER.forEach((sq, idx) => {
+      const cell = document.createElement("div");
+      cell.className = "square";
+      cell.dataset.square = String(sq);
+
+      const qBtn = document.createElement("button");
+      qBtn.type = "button";
+      qBtn.className = `q-btn ${ICON_COLORS[idx % 5]}`;
+      qBtn.dataset.square = String(sq);
+      qBtn.setAttribute("aria-label", `Open question for square ${sq}`);
+      qBtn.textContent = "?";
+      qBtn.addEventListener("click", () => openQuestionModal(sq, qBtn));
+
+      cell.appendChild(qBtn);
+      el.boardGrid.appendChild(cell);
+    });
+    updateQuestionIconStates();
+  }
+
+  function updateQuestionIconStates() {
+    el.boardGrid.querySelectorAll(".q-btn").forEach((btn) => {
+      const sq = Number(btn.dataset.square);
+      const rec = state.questions[sq - 1];
+      const hasQ = Boolean(rec && rec.q.trim() && rec.a.trim());
+      btn.classList.toggle("has-question", hasQ);
+    });
+  }
+
+  /* Players & Match Lifecycle */
+  function buildPlayers() {
+    const players = [];
+    if (state.mode === "cpu") {
+      const humanName = (state.savedNames[0] || "").trim().slice(0, 22) || "P1";
+      players.push({
+        id: 1,
+        name: humanName,
+        color: PLAYER_COLORS[0],
+        isCpu: false,
+        pos: 0,
+        trophies: 0,
+        earned: new Set()
+      });
+      players.push({
+        id: 2,
+        name: "CPU",
+        color: PLAYER_COLORS[1],
+        isCpu: true,
+        pos: 0,
+        trophies: 0,
+        earned: new Set()
+      });
+    } else {
+      for (let i = 0; i < state.playerCount; i++) {
+        const name = (state.savedNames[i] || "").trim().slice(0, 22) || `P${i + 1}`;
+        players.push({
+          id: i + 1,
+          name,
+          color: PLAYER_COLORS[i],
+          isCpu: false,
+          pos: 0,
+          trophies: 0,
+          earned: new Set()
+        });
+      }
+    }
+    state.players = players;
+  }
+
+  function startMatch() {
+    clearAllTimers();
+    closeQuestionModal();
+    el.victoryOverlay.hidden = true;
+    state.activeIndex = 0;
+    state.rolledValue = null;
+    state.busy = false;
+    state.gameOver = false;
+    state.openSquare = null;
+    buildPlayers();
+    el.moveBtn.hidden = true;
+    el.settingsScreen.hidden = true;
+    el.gameScreen.hidden = false;
+    updateQuestionIconStates();
+    renderPlayersList();
+    renderTurnUI();
+    renderTokens();
+    setStatus("Click the dice to roll.");
+    setDiceTransform(1);
+    updateInteractiveLocks();
+  }
+
+  function restartMatch() {
+    clearAllTimers();
+    closeQuestionModal();
+    el.victoryOverlay.hidden = true;
+    state.activeIndex = 0;
+    state.rolledValue = null;
+    state.busy = false;
+    state.gameOver = false;
+    state.players.forEach((p) => {
+      p.pos = 0;
+      p.trophies = 0;
+      p.earned = new Set();
+    });
+    el.moveBtn.hidden = true;
+    renderPlayersList();
+    renderTurnUI();
+    renderTokens();
+    setStatus("Click the dice to roll.");
+    setDiceTransform(1);
+    updateInteractiveLocks();
+  }
+
+  function backToSettings() {
+    clearAllTimers();
+    closeQuestionModal();
+    el.victoryOverlay.hidden = true;
+    state.busy = false;
+    state.gameOver = false;
+    el.gameScreen.hidden = true;
+    el.settingsScreen.hidden = false;
+    renderNameInputs();
+  }
+
+  function renderTurnUI() {
+    const active = state.players[state.activeIndex];
+    if (!active) return;
+    el.turnPlayerName.textContent = active.name;
+    el.turnPlayerName.style.color = active.color;
+  }
+
+  function renderPlayersList() {
+    el.playersList.innerHTML = state.players.map((p, i) => {
+      const isActive = i === state.activeIndex && !state.gameOver;
+      const borderStyle = isActive ? `border-color:${p.color};` : "";
+      return `
+        <div class="player-row ${isActive ? "active" : ""}" style="${borderStyle}">
+          <span class="player-dot" style="background:${p.color};" aria-hidden="true"></span>
+          <span class="player-name">${escapeHtml(p.name)}</span>
+          <span class="trophy-count" aria-label="${escapeHtml(p.name)} has ${p.trophies} of 5 trophies">🏆 ${p.trophies}/5</span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateInteractiveLocks() {
+    const active = state.players[state.activeIndex];
+    const isHumanTurn = active && !active.isCpu && !state.gameOver;
+    el.diceBtn.disabled = !isHumanTurn || state.busy || state.rolledValue !== null;
+    el.boardGrid.querySelectorAll(".q-btn").forEach((btn) => {
+      btn.disabled = !isHumanTurn || state.busy;
+    });
+  }
+
+  /* Token Positioning (Exact Centering & Clusters) */
+  function getClusterOffsets(count, idx, step) {
+    if (count === 1) return [0, 0];
+    if (count === 2) return idx === 0 ? [-step, 0] : [step, 0];
+    if (count === 3) {
+      if (idx === 0) return [-step, -step * 0.72];
+      if (idx === 1) return [step, -step * 0.72];
+      return [0, step * 0.78];
+    }
+    if (count === 4) {
+      return [
+        idx % 2 === 0 ? -step : step,
+        idx < 2 ? -step : step
+      ];
+    }
+    if (idx === 4) return [0, 0];
+    return [
+      idx % 2 === 0 ? -step * 1.05 : step * 1.05,
+      idx < 2 ? -step * 1.05 : step * 1.05
+    ];
+  }
+
+  function renderTokens(hoppingPlayerId = null) {
+    el.dockSlots.innerHTML = "";
+    const vpRect = el.boardViewport.getBoundingClientRect();
+    const groups = new Map();
+
+    state.players.forEach((p) => {
+      if (p.pos === 0) {
+        const dt = document.createElement("div");
+        dt.className = "dock-token";
+        dt.style.background = p.color;
+        dt.textContent = String(p.id);
+        dt.title = p.name;
+        el.dockSlots.appendChild(dt);
+      } else {
+        if (!groups.has(p.pos)) groups.set(p.pos, []);
+        groups.get(p.pos).push(p);
+      }
+    });
+
+    const activeIds = new Set();
+    groups.forEach((playersHere, sq) => {
+      const sqEl = el.boardGrid.querySelector(`.square[data-square="${sq}"]`);
+      if (!sqEl || vpRect.width === 0 || vpRect.height === 0) return;
+      const sqRect = sqEl.getBoundingClientRect();
+      const cx = sqRect.left - vpRect.left + sqRect.width / 2;
+      const cy = sqRect.top - vpRect.top + sqRect.height / 2;
+      const step = Math.min(sqRect.width, sqRect.height) * 0.2;
+
+      playersHere.forEach((p, idx) => {
+        activeIds.add(String(p.id));
+        const [ox, oy] = getClusterOffsets(playersHere.length, idx, step);
+        let tok = el.tokenLayer.querySelector(`.player-token[data-pid="${p.id}"]`);
+        if (!tok) {
+          tok = document.createElement("div");
+          tok.className = "player-token";
+          tok.dataset.pid = String(p.id);
+          tok.textContent = String(p.id);
+          el.tokenLayer.appendChild(tok);
+        }
+        tok.style.background = p.color;
+        tok.style.left = `${cx + ox}px`;
+        tok.style.top = `${cy + oy}px`;
+        if (hoppingPlayerId === p.id) {
+          tok.classList.remove("hopping");
+          void tok.offsetWidth;
+          tok.classList.add("hopping");
+        }
+      });
+    });
+
+    el.tokenLayer.querySelectorAll(".player-token").forEach((tok) => {
+      if (!activeIds.has(tok.dataset.pid)) {
+        tok.remove();
+      }
+    });
+  }
+
+  /* 3D Dice */
+  const FACE_ROTATIONS = {
+    1: [0, 0],
+    2: [0, -90],
+    3: [-90, 0],
+    4: [90, 0],
+    5: [0, 90],
+    6: [0, 180]
+  };
+
+  function setDiceTransform(value) {
+    const [rx, ry] = FACE_ROTATIONS[value] || [0, 0];
+    el.diceCube.style.transform = `rotateX(${rx - 12}deg) rotateY(${ry + 16}deg)`;
+  }
+
+  function rollDiceForCurrentPlayer() {
+    if (state.busy || state.gameOver || state.rolledValue !== null) return;
+    const active = state.players[state.activeIndex];
+    if (!active) return;
+
+    state.busy = true;
+    updateInteractiveLocks();
+    SFX.roll();
+
+    const value = Math.floor(Math.random() * 6) + 1;
+    state.spinCount += 1;
+    const [rx, ry] = FACE_ROTATIONS[value];
+    const extraX = 360 * (2 + (state.spinCount % 2));
+    const extraY = 360 * (2 + ((state.spinCount + 1) % 2));
+    el.diceCube.style.transform = `rotateX(${extraX + rx - 12}deg) rotateY(${extraY + ry + 16}deg)`;
+    setStatus(`${active.name} is rolling...`);
+
+    const runId = state.runId;
+    schedule(() => {
+      state.rolledValue = value;
+      state.busy = false;
+      const word = value === 1 ? "space" : "spaces";
+      if (active.isCpu) {
+        setStatus(`CPU rolled ${value}. Moving...`);
+        schedule(() => executeMove(), 550, runId);
+      } else {
+        setStatus(`${active.name} rolled ${value}! Click "Move ${value} ${word}."`);
+        el.moveBtn.textContent = `Move ${value} ${word}`;
+        el.moveBtn.hidden = false;
+        updateInteractiveLocks();
+      }
+    }, 1000, runId);
+  }
+
+  /* Movement & Rules */
+  function executeMove() {
+    if (state.busy || state.gameOver || state.rolledValue === null) return;
+    const active = state.players[state.activeIndex];
+    const steps = state.rolledValue;
+    state.rolledValue = null;
+    state.busy = true;
+    el.moveBtn.hidden = true;
+    updateInteractiveLocks();
+
+    const target = active.pos + steps;
+    const runId = state.runId;
+
+    if (target > 20) {
+      SFX.blocked();
+      setStatus(`${active.name} needs an exact roll. The token stays put.`);
+      schedule(() => advanceTurn(), 950, runId);
+      return;
+    }
+
+    let moved = 0;
+    function stepOnce() {
+      if (state.runId !== runId || state.gameOver) return;
+      moved += 1;
+      active.pos += 1;
+      SFX.step();
+      renderTokens(active.id);
+
+      if (moved < steps) {
+        schedule(stepOnce, 300, runId);
+      } else {
+        schedule(() => resolveLanding(active), 220, runId);
+      }
+    }
+
+    stepOnce();
+  }
+
+  function resolveLanding(player) {
+    if (state.gameOver) return;
+    const runId = state.runId;
+
+    if (player.pos === 20) {
+      declareVictory(player, "reached square 20!");
+      return;
+    }
+
+    if (LADDERS[player.pos]) {
+      const dest = LADDERS[player.pos];
+      setStatus(`Ladder! ${player.name} climbs to square ${dest}.`);
+      SFX.ladder();
+      schedule(() => {
+        player.pos = dest;
+        renderTokens(player.id);
+        if (dest === 20) {
+          declareVictory(player, "reached square 20!");
+          return;
+        }
+        schedule(() => advanceTurn(), 700, runId);
+      }, 360, runId);
+      return;
+    }
+
+    if (SNAKES[player.pos]) {
+      const dest = SNAKES[player.pos];
+      setStatus(`Oh no! A snake bites ${player.name} and slides the token down to square ${dest}.`);
+      SFX.snake();
+      el.snakeCry.classList.remove("show");
+      void el.snakeCry.offsetWidth;
+      el.snakeCry.classList.add("show");
+      schedule(() => {
+        player.pos = dest;
+        renderTokens(player.id);
+        schedule(() => advanceTurn(), 750, runId);
+      }, 420, runId);
+      return;
+    }
+
+    advanceTurn();
+  }
+
+  function advanceTurn() {
+    if (state.gameOver) return;
+    state.activeIndex = (state.activeIndex + 1) % state.players.length;
+    state.rolledValue = null;
+    state.busy = false;
+    el.moveBtn.hidden = true;
+    renderPlayersList();
+    renderTurnUI();
+    updateInteractiveLocks();
+
+    const next = state.players[state.activeIndex];
+    if (next.isCpu) {
+      setStatus("CPU is taking its turn...");
+      const runId = state.runId;
+      schedule(() => rollDiceForCurrentPlayer(), 650, runId);
+    } else {
+      setStatus("Click the dice to roll.");
+    }
+  }
+
+  /* Questions Modal */
+  function normalizeAnswer(str) {
+    return String(str).trim().replace(/\s+/g, " ").toLowerCase();
+  }
+
+  function openQuestionModal(sq, triggerBtn) {
+    if (state.busy || state.gameOver) return;
+    const active = state.players[state.activeIndex];
+    if (!active || active.isCpu) return;
+
+    const rec = state.questions[sq - 1];
+    if (!rec || !rec.q.trim() || !rec.a.trim()) {
+      setStatus(`No question is saved for square ${sq} yet. Add it in settings.`);
+      SFX.blocked();
+      return;
+    }
+
+    lastFocusedEl = triggerBtn || document.activeElement;
+    state.openSquare = sq;
+    el.modalTitle.textContent = `Square ${sq} question`;
+    el.modalQuestionText.textContent = rec.q;
+    el.modalAnswerInput.value = "";
+    el.modalFeedback.textContent = "";
+    el.modalFeedback.className = "modal-feedback";
+    el.questionModal.hidden = false;
+    el.modalAnswerInput.focus();
+  }
+
+  function closeQuestionModal() {
+    el.questionModal.hidden = true;
+    state.openSquare = null;
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
+  }
+
+  function checkModalAnswer() {
+    const sq = state.openSquare;
+    if (sq === null || state.gameOver) return;
+    const active = state.players[state.activeIndex];
+    const rec = state.questions[sq - 1];
+    if (!active || !rec) return;
+
+    const userAns = normalizeAnswer(el.modalAnswerInput.value);
+    const exactAns = normalizeAnswer(rec.a);
+
+    if (userAns !== exactAns) {
+      el.modalFeedback.textContent = "Not quite—try again. Check spelling and spacing.";
+      el.modalFeedback.className = "modal-feedback bad";
+      SFX.wrong();
+      return;
+    }
+
+    if (active.earned.has(sq)) {
+      el.modalFeedback.textContent = "Correct! You already earned the trophy for this square.";
+      el.modalFeedback.className = "modal-feedback good";
+      SFX.correct();
+      return;
+    }
+
+    active.earned.add(sq);
+    active.trophies += 1;
+    el.modalFeedback.textContent = "Correct! Trophy earned! ✨🏆";
+    el.modalFeedback.className = "modal-feedback good";
+    SFX.trophy();
+    renderPlayersList();
+
+    if (active.trophies >= 5) {
+      closeQuestionModal();
+      active.pos = 20;
+      renderTokens(active.id);
+      declareVictory(active, "collected five trophies!");
+    }
+  }
+
+  /* Victory & Confetti */
+  function declareVictory(player, reason) {
+    clearAllTimers();
+    state.gameOver = true;
+    state.busy = false;
+    el.moveBtn.hidden = true;
+    renderPlayersList();
+    updateInteractiveLocks();
+    el.victoryPlayer.textContent = player.name;
+    el.victoryReason.textContent = reason;
+    spawnConfetti();
+    el.victoryOverlay.hidden = false;
+    SFX.victory();
+    announce(`Victory! ${player.name} ${reason}`);
+    el.playAgainBtn.focus();
+  }
+
+  function spawnConfetti() {
+    el.confettiLayer.innerHTML = "";
+    const colors = ["#ffd85b", "#40e8ff", "#ff5d66", "#18a75b", "#8a4de1", "#ef8b20", "#ffffff"];
+    for (let i = 0; i < 90; i++) {
+      const piece = document.createElement("div");
+      piece.className = "confetti-piece";
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.animationDuration = `${2.4 + Math.random() * 2.8}s`;
+      piece.style.animationDelay = `${Math.random() * 1.6}s`;
+      el.confettiLayer.appendChild(piece);
+    }
+  }
+
+  /* Sound Toggle */
+  function toggleSound() {
+    state.sound = !state.sound;
+    el.soundToggleBtn.setAttribute("aria-pressed", String(state.sound));
+    el.soundToggleBtn.setAttribute("aria-label", state.sound ? "Turn sound off" : "Turn sound on");
+    el.soundToggleBtn.textContent = state.sound ? "🔊 Sound on" : "🔇 Sound off";
+    if (state.sound) SFX.save();
+  }
+
+  /* Event Bindings */
+  function bindEvents() {
+    el.soundToggleBtn.addEventListener("click", toggleSound);
+    el.modeCpuBtn.addEventListener("click", () => setMode("cpu"));
+    el.modeLocalBtn.addEventListener("click", () => setMode("local"));
+    el.playerCountRow.querySelectorAll(".count-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setPlayerCount(Number(btn.dataset.count)));
+    });
+    el.saveNamesBtn.addEventListener("click", saveNamesFromInputs);
+    el.saveBulkBtn.addEventListener("click", saveBulkQuestions);
+    el.singleSquareSelect.addEventListener("change", syncSingleEditorFields);
+    el.saveSquareBtn.addEventListener("click", saveSingleSquare);
+    el.clearSquareBtn.addEventListener("click", clearSingleSquare);
+    el.startGameBtn.addEventListener("click", startMatch);
+    el.backSettingsBtn.addEventListener("click", backToSettings);
+    el.restartGameBtn.addEventListener("click", restartMatch);
+    el.diceBtn.addEventListener("click", rollDiceForCurrentPlayer);
+    el.moveBtn.addEventListener("click", executeMove);
+    el.modalCloseBtn.addEventListener("click", closeQuestionModal);
+    el.modalCheckBtn.addEventListener("click", checkModalAnswer);
+    el.modalAnswerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkModalAnswer();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el.questionModal.hidden) {
+        closeQuestionModal();
+      }
+    });
+    el.playAgainBtn.addEventListener("click", restartMatch);
+    window.addEventListener("resize", () => {
+      if (!el.gameScreen.hidden) {
+        renderTokens();
+      }
+    });
+  }
+
+  function init() {
+    loadStorage();
+    buildBoard();
+    renderNameInputs();
+    populateSingleSelector();
+    syncBulkTextareas();
+    bindEvents();
+  }
+
+  window.addEventListener("load", init);
+})();
+</script>
+</body>
+</html>
